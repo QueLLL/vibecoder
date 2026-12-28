@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #140e0b;
+  --color-panel: #2a1b14;
+  --color-panel-2: #3a261c;
+  --color-line: #6a4634;
+  --color-paper: #f4e6d0;
+  --color-muted: #c8b09a;
+  --color-meat: #ff4d6a;
+  --color-gold: #f0c14a;
+  --color-crt: #c6ff6a;
+  --color-danger: #ff5a36;
+  /* DERIVED_FROM_TZ_SPEC: §14.1 рекомендует Inter / Manrope / Geist Sans, взят первый — Inter. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: Impact, "Arial Black", "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #5a2a22 0%, transparent 55%),
+    radial-gradient(900px 400px at 100% 0%, #3d2a12 0%, transparent 50%),
+    var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
