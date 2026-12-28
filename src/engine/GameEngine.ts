@@ -3,12 +3,13 @@ import {
   BANKRUPTCY_BROKE_WEEKS,
   BANKRUPTCY_DEBT_CENTS,
   DEFAULT_SLEEP_HOURS,
-  INTERVIEW_AI_STAGE_KINDS,
+  INTERVIEW_AI_TOKEN_RATE,
   INTERVIEW_INTERRUPTION_CHANCE,
   INTERVIEW_STAGE_DEFS,
   INTERVIEW_STAGE_LABELS,
   INTERVIEW_STAGE_PIPELINE,
   INTERVIEW_STAGE_TOP_EXTENSIONS,
+  INTERVIEW_STRATEGY_PRESET,
   INTERVIEW_TOKEN_REFERENCE_HOURS,
   INTERVIEW_TOP_SALARY_CENTS,
   MAX_CONTRACTS,
@@ -54,7 +55,6 @@ import {
   estimateTaskHours,
   generateWeekTasks,
   jobCompletionSummary,
-  MEAT_PROXY_TOKEN_COST,
   overdueConsequences,
   resolveTaskExecution,
   taskFailChance,
@@ -453,20 +453,17 @@ export function taskModelQualityFactor(state: Pick<GameState, 'modelId' | 'model
 }
 
 /**
- * DERIVED_FROM_TZ_SPEC: расход токенов на этап собеседования с ИИ — та же таблица ТЗ 7.2, что у задач:
- * table[mp] × stageHours / 10 × качество модели. Meat Proxy 0 — всё делаешь сам, токенов нет;
- * этапы с живыми людьми (HR, руководитель, финальная встреча) бесплатны.
+ * Запрос игрока: расход токенов на этапе собеседования зависит от стратегии, Meat Proxy не участвует.
+ * Стратегии с ИИ (rely_on_ai, hidden_ai, hybrid) тратят INTERVIEW_AI_TOKEN_RATE × stageHours / 10 ×
+ * качество модели; честная стратегия ведётся без ИИ и токенов не тратит.
  */
 export function interviewStageTokenCost(
-  kind: InterviewStageKind,
-  meatProxy: MeatProxyLevel,
+  strategy: InterviewStrategy,
   stageHours: number,
   modelQualityFactor: number,
 ): number {
-  if (!INTERVIEW_AI_STAGE_KINDS.includes(kind)) return 0
-  const base = MEAT_PROXY_TOKEN_COST[meatProxy]
-  if (base === 0) return 0
-  return Math.round((base * stageHours) / INTERVIEW_TOKEN_REFERENCE_HOURS * modelQualityFactor)
+  if (!INTERVIEW_STRATEGY_PRESET[strategy].usesAi) return 0
+  return Math.round((INTERVIEW_AI_TOKEN_RATE * stageHours) / INTERVIEW_TOKEN_REFERENCE_HOURS * modelQualityFactor)
 }
 
 /** Рабочие задачи живут в weekTasks, задачи MVP SaaS — в saasTasks (ТЗ B.3). */
@@ -777,8 +774,12 @@ export function runInterviewStage(state: GameState, applicationId: string): Game
     )
   }
 
-  // ТЗ 7.3: этап с ИИ при Meat Proxy ≥ 1 требует токены — нехватка блокирует этап без списания часов.
-  const tokenCost = interviewStageTokenCost(stage.kind, state.meatProxy, stage.hours, taskModelQualityFactor(state))
+  // ТЗ 7.3: этап собеседования требует токены — нехватка блокирует этап без списания часов.
+  const tokenCost = interviewStageTokenCost(
+    application.strategy ?? 'honest',
+    stage.hours,
+    taskModelQualityFactor(state),
+  )
   if (tokenCost > state.tokenBalance) {
     return pushNote(
       state,

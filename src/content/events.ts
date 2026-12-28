@@ -329,6 +329,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.45,
     cooldown: 6,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 2 }],
     choices: [
       { id: 'refactor', label: 'Рискнуть и переписать', effects: [{ type: 'hoursTax', hours: 3 }, { type: 'skill', skill: 'programming', delta: 2 }] },
@@ -363,6 +364,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.5,
     cooldown: 5,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 4 }],
     choices: [
       {
@@ -643,6 +645,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.4,
     cooldown: 6,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 3 }],
     choices: [
       {
@@ -919,6 +922,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.35,
     cooldown: 6,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 4 }],
     choices: [
       {
@@ -940,6 +944,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.4,
     cooldown: 5,
+    conditions: { hasJob: true },
     consequences: [{ type: 'hoursTax', hours: 2 }],
     choices: [
       {
@@ -1005,6 +1010,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.45,
     cooldown: 5,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 5 }],
     choices: [
       {
@@ -1030,6 +1036,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.4,
     cooldown: 5,
+    conditions: { hasJob: true },
     consequences: [{ type: 'hoursTax', hours: 2 }],
     choices: [
       {
@@ -1119,6 +1126,7 @@ const BASE_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.4,
     cooldown: 6,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 3 }],
     choices: [
       { id: 'agree', label: 'Улыбаться и кивать', effects: [{ type: 'stress', delta: 2 }] },
@@ -1771,6 +1779,7 @@ const MEME_EVENTS: GameEventDef[] = [
     polarity: 'neutral',
     probability: 0.4,
     cooldown: 4,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 2 }],
     choices: [
       { id: 'explain', label: 'Рисовать диаграмму на салфетке', effects: [{ type: 'skill', skill: 'communication', delta: 1 }] },
@@ -1839,6 +1848,7 @@ const MEME_EVENTS: GameEventDef[] = [
     polarity: 'neutral',
     probability: 0.4,
     cooldown: 4,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 2 }],
     choices: [
       { id: 'nod', label: 'Кивнуть и жить дальше', effects: [{ type: 'stress', delta: 1 }] },
@@ -1856,6 +1866,7 @@ const MEME_EVENTS: GameEventDef[] = [
     polarity: 'neutral',
     probability: 0.4,
     cooldown: 4,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 2 }],
     choices: [
       { id: 'gallery', label: 'Оставить как экспонат', effects: [{ type: 'stress', delta: -1 }] },
@@ -1911,6 +1922,7 @@ const MEME_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.4,
     cooldown: 4,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 2 }],
     choices: [
       { id: 'container', label: 'Завернуть в контейнер', effects: [{ type: 'skill', skill: 'integrations', delta: 1 }] },
@@ -1949,6 +1961,7 @@ const MEME_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.4,
     cooldown: 4,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 2 }],
     choices: [
       { id: 'playAlong', label: 'Кивнуть и ревьюить как обычно', effects: [{ type: 'hoursTax', hours: 1 }] },
@@ -1987,6 +2000,7 @@ const MEME_EVENTS: GameEventDef[] = [
     polarity: 'negative',
     probability: 0.4,
     cooldown: 4,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 2 }],
     choices: [
       { id: 'mute', label: 'Замьютить всё живое', effects: [{ type: 'stress', delta: -2 }] },
@@ -2004,6 +2018,7 @@ const MEME_EVENTS: GameEventDef[] = [
     polarity: 'neutral',
     probability: 0.4,
     cooldown: 4,
+    conditions: { hasJob: true },
     consequences: [{ type: 'stress', delta: 1 }],
     choices: [
       { id: 'close', label: 'Закрыть тикет с миром', effects: [{ type: 'stress', delta: -1 }] },

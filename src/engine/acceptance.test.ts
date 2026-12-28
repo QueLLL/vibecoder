@@ -343,11 +343,10 @@ describe('Приёмочные сценарии ТЗ §19', () => {
     expect(outcomes['qa-risk-b']?.overdueTasks ?? 0).toBe(0)
 
     // jobRiskInput читает weeklyTaskOutcomes; на вход RiskEngine подаются те же счётчики, что ушли в отчёт.
-    const contractA = closed.contracts.find((item) => item.id === 'qa-risk-a')!
-    const contractB = closed.contracts.find((item) => item.id === 'qa-risk-b')!
+    // Контракты берём из состояния до закрытия недели: qa-risk-a при риске 100 может быть расторгнут и отфильтрован.
     const counters = { ...closed, weeklyTaskOutcomes: outcomes }
-    const riskA = computeJobRisk(jobRiskInput(counters, contractA))
-    const riskB = computeJobRisk(jobRiskInput(counters, contractB))
+    const riskA = computeJobRisk(jobRiskInput(counters, alpha))
+    const riskB = computeJobRisk(jobRiskInput(counters, beta))
     expect(riskA.riskPercent).toBeGreaterThan(riskB.riskPercent)
     expect(riskA.reasons.join(' ')).toMatch(/не выполнен/)
     expect(riskA.reasons.join(' ')).toContain('Высокий Meat Proxy (5/5) при политике AI Strict')
@@ -356,7 +355,7 @@ describe('Приёмочные сценарии ТЗ §19', () => {
 
     // Нарушение политики ИИ — отдельная видимая причина (ТЗ 10.3).
     const withViolation: RiskInput = {
-      ...jobRiskInput(counters, contractA),
+      ...jobRiskInput(counters, alpha),
       aiPolicyViolations: { level: 'serious', count: 2 },
     }
     const violationRisk = computeJobRisk(withViolation)

@@ -1,5 +1,5 @@
 import { CheckCircle2, Handshake, UserCheck, XCircle } from 'lucide-react'
-import { INTERVIEW_AI_STAGE_KINDS, INTERVIEW_STAGE_LABELS, MAX_CONTRACTS, PROBATION_WEEKS } from '../../engine/config'
+import { INTERVIEW_STAGE_LABELS, MAX_CONTRACTS, PROBATION_WEEKS } from '../../engine/config'
 import { interviewStageTokenCost, taskModelQualityFactor } from '../../engine/GameEngine'
 import { traitById } from '../../engine/JobMarketEngine'
 import { formatDollars } from '../../engine/money'
@@ -69,15 +69,15 @@ export function InterviewsScreen() {
     const stage = application.stages[application.currentStageIndex]
     if (!stage) return null
     const locked = budget.free < stage.hours
-    // Запрос игрока: собеседования с ИИ тратят токены — подсказка у кнопки с текущим Meat Proxy.
-    const isAiStage = INTERVIEW_AI_STAGE_KINDS.includes(stage.kind)
-    const tokenCost = interviewStageTokenCost(stage.kind, game.meatProxy, stage.hours, taskModelQualityFactor(game))
+    // Запрос игрока: ИИ-стратегии тратят токены на каждом этапе, честная — бесплатна.
+    const tokenCost = interviewStageTokenCost(application.strategy ?? 'honest', stage.hours, taskModelQualityFactor(game))
     const tokensShort = tokenCost > game.tokenBalance
-    const tokensHint = !isAiStage
-      ? 'Токены не нужны'
-      : game.meatProxy === 0
-        ? 'Без ИИ — токены не тратятся'
-        : `Собеседование с ИИ потратит ~${tokenCost} токенов`
+    const tokensHint =
+      application.strategy === null
+        ? 'Стратегии с ИИ тратят токены на каждом этапе, честная — бесплатна'
+        : tokenCost === 0
+          ? 'Честная стратегия — ИИ не используется, токены не тратятся'
+          : `Собеседование с ИИ потратит ~${tokenCost} токенов`
     return (
       <div className="mt-3 space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -107,7 +107,7 @@ export function InterviewsScreen() {
               locked
                 ? `Не хватает ${stage.hours - budget.free} ч: перенесите этап на следующую неделю или освободите календарь`
                 : tokensShort
-                  ? `Не хватает ${tokenCost - game.tokenBalance} токенов: снизьте Meat Proxy или оформите подписку в AI Market`
+                  ? `Не хватает ${tokenCost - game.tokenBalance} токенов: оформите подписку в AI Market или возьмите честную стратегию`
                   : application.status === 'applied' && application.strategy === null
                     ? 'Сначала выберите стратегию'
                     : undefined

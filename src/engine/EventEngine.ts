@@ -37,13 +37,13 @@ function shuffle<T>(items: T[], rng: Rng): T[] {
   return bag
 }
 
-/** На старте недели случайно 2–3 истории: DERIVED_FROM_TZ_SPEC, чтобы события рассказывали историю, а не стирали кампанию. */
+/** На старте недели выходит ровно одна история: раздел 9 ТЗ плюс запрос игрока. */
 export function rollInbox(state: GameState, rng: Rng, defs: GameEventDef[]): InboxEvent[] {
   const rolled: InboxEvent[] = []
   const ordered = shuffle(defs, rng)
   const chained = ordered.filter((def) => def.conditions?.flag?.startsWith('chain:') && eventEligible(def, state))
   const regular = ordered.filter((def) => !def.conditions?.flag?.startsWith('chain:'))
-  // Цель недели (2–3) берём из отдельного потока от seed+week: основной rng недели не сдвигается.
+  // Цель недели (1) берём из отдельного потока от seed+week: основной rng недели не сдвигается.
   const target = createRng(hashSeed(state.seed * 31 + state.week, 0x5eed)).intRange(
     WEEK_START_EVENTS_MIN,
     WEEK_START_EVENTS_MAX,

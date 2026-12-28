@@ -76,14 +76,14 @@ function counters(overrides: Partial<GameState['weeklyTaskOutcomes'][string]> = 
 
 describe('События начала недели (ТЗ 9)', () => {
   it('генерируются на старте новой недели и отдаются модалке с «Что произойдёт» по каждому варианту', () => {
-    // seed 11: на старте недели 2 rollInbox даёт EXT_12, BASE_33, MEME_40.
+    // seed 11: на старте недели 2 rollInbox даёт ровно одно новое событие — EXT_12.
     const week2 = stateWithContract(11)
     // Непродуманное intro-событие переехало из недели 1 без применения.
     expect(week2.inbox.some((item) => item.instanceId === 'intro-11')).toBe(true)
 
     const rolled = week2.inbox.filter((item) => item.instanceId !== 'intro-11')
-    expect(rolled.length).toBeGreaterThanOrEqual(1)
-    expect(rolled.every((item) => item.weekQueued === 2)).toBe(true)
+    expect(rolled).toHaveLength(1)
+    expect(rolled[0]!.weekQueued).toBe(2)
 
     const entries = inboxView(week2)
     expect(entries).toHaveLength(week2.inbox.length)
@@ -94,7 +94,7 @@ describe('События начала недели (ТЗ 9)', () => {
     }
   })
 
-  it('на старте недели выходит 2–3 события: за несколько недель есть недели с 2+ событиями (seed 424242)', () => {
+  it('на старте недели выходит ровно одно событие (seed 424242)', () => {
     let state: GameState = { ...createInitialState(424242), contracts: [makeContract()] }
     const perWeek: number[] = []
     for (let step = 0; step < 8; step += 1) {
@@ -102,8 +102,7 @@ describe('События начала недели (ТЗ 9)', () => {
       perWeek.push(next.inbox.filter((item) => item.weekQueued === next.week).length)
       state = next
     }
-    expect(perWeek.some((count) => count >= 2)).toBe(true)
-    expect(perWeek.every((count) => count <= 3)).toBe(true)
+    expect(perWeek.every((count) => count === 1)).toBe(true)
   })
 
   it('выбор реакции применяет последствия сразу и ровно один раз', () => {
@@ -171,6 +170,28 @@ describe('События начала недели (ТЗ 9)', () => {
     expect(lines).toContain('Кампания началась. Цель: $1 000 000 чистого капитала.')
     expect(lines).toContain('Навык «Промптинг»: +2')
     expect(lines).toContain('Стресс: +2')
+  })
+
+  it('контекст: события про работу не выпадают без работы, про SaaS — без продукта', () => {
+    const jobIds = EVENT_DEFS.filter((def) => def.conditions?.hasJob === true).map((def) => def.id)
+    const saasIds = EVENT_DEFS.filter((def) => def.conditions?.hasSaas === true).map((def) => def.id)
+    expect(jobIds.length).toBeGreaterThanOrEqual(40)
+    expect(saasIds.length).toBeGreaterThanOrEqual(4)
+
+    const withoutJob = createInitialState(7)
+    for (const id of [...jobIds, ...saasIds]) {
+      const def = EVENT_DEFS.find((item) => item.id === id)!
+      expect(eventEligible(def, withoutJob), `${id} без работы недоступен`).toBe(false)
+    }
+
+    const withJob = { ...createInitialState(7), contracts: [makeContract()] }
+    const onlyJob = EVENT_DEFS.filter(
+      (item) => item.conditions && Object.keys(item.conditions).length === 1 && item.conditions.hasJob === true,
+    )
+    expect(onlyJob.length).toBeGreaterThan(0)
+    for (const def of onlyJob) {
+      expect(eventEligible(def, withJob), `${def.id} с работой доступен`).toBe(true)
+    }
   })
 })
 

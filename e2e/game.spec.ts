@@ -248,3 +248,63 @@ test('Финансы: покупка ноутбука списывает ден�
   await page.getByRole('button', { name: 'Купить — $800' }).click()
   await expect(page.getByText('$1 200').first()).toBeVisible()
 })
+
+test('события начала недели: в модалке только события текущей недели, отложенные не копятся', async ({ page }) => {
+  await startNewGameRaw(page)
+  // Неделя 1: интро-событие откладываем через «Позже» — оно не должно возвращаться в модалки следующих недель.
+  await clearWeekStartEvents(page)
+  await skipTour(page)
+
+  let checked = false
+  for (let closed = 1; closed <= 7; closed += 1) {
+    await page.getByRole('button', { name: 'Завершить неделю' }).click()
+    await expect(page.getByText(new RegExp(`Неделя ${closed} закрыта`))).toBeVisible()
+    await page.getByRole('button', { name: 'К главной' }).click()
+    await expect(page.getByText(new RegExp(`Неделя ${closed} закрыта`))).toHaveCount(0)
+    // Модалка относится к НОВОЙ неделе: закрыв неделю N, проверяем события недели N+1.
+    const expected = closed + 1
+    const heading = page.getByText(`События недели ${expected}`)
+    try {
+      await heading.waitFor({ state: 'visible', timeout: 3_000 })
+    } catch {
+      continue // на этой неделе новых событий не выпало
+    }
+    const stamps = page.getByText(/поступило на неделе \d+/)
+    const stampCount = await stamps.count()
+    expect(stampCount, `модалка недели ${expected} показывает события`).toBeGreaterThan(0)
+    for (let i = 0; i < stampCount; i += 1) {
+      await expect(stamps.nth(i)).toHaveText(`поступило на неделе ${expected}`)
+    }
+    await clearWeekStartEvents(page)
+    checked = true
+  }
+  expect(checked, 'при фиксированном seed модалка событий открывается хотя бы раз за недели 2–8').toBe(true)
+})
+
+test('собеседования: ИИ-стратегии тратят токены на каждом этапе, честная — бесплатна (запрос игрока)', async ({ page }) => {
+  await startNewGame(page)
+
+  // Отклики на две вакансии.
+  await openWorkSection(page, 'Поиск работы', 'Откликнуться')
+  await page.getByRole('button', { name: 'Откликнуться' }).first().click()
+  await page.waitForTimeout(150)
+  await page.getByRole('button', { name: 'Откликнуться' }).first().click()
+  await page.waitForTimeout(150)
+
+  await openWorkSection(page, 'Собеседования', 'ЗАЯВКИ')
+  const tokenPanel = page.locator('[data-tour="token-panel"]')
+
+  // ИИ-стратегия: подсказка с ценой этапа, «Пройти этап» списывает токены с панели баланса.
+  await page.getByRole('button', { name: 'Полагаться на ИИ' }).first().click()
+  await expect(page.getByText(/Собеседование с ИИ потратит ~\d+ токенов/).first()).toBeVisible()
+  const beforeAi = await tokenPanel.textContent()
+  await page.getByRole('button', { name: 'Пройти этап' }).first().click()
+  await expect(tokenPanel).not.toHaveText(beforeAi!)
+
+  // Честная стратегия на второй заявке: подсказка про бесплатность, баланс не меняется.
+  await page.getByRole('button', { name: 'Честная' }).first().click()
+  await expect(page.getByText(/Честная стратегия — ИИ не используется, токены не тратятся/).first()).toBeVisible()
+  const beforeHonest = await tokenPanel.textContent()
+  await page.getByRole('button', { name: 'Пройти этап' }).first().click()
+  await expect(tokenPanel).toHaveText(beforeHonest!)
+})

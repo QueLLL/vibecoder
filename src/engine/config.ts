@@ -468,14 +468,15 @@ export const INTERVIEW_STAGE_PIPELINE: InterviewStageKind[] = [
 ]
 export const INTERVIEW_STAGE_TOP_EXTENSIONS: InterviewStageKind[] = ['system_design', 'live_coding']
 
-/**
- * DERIVED_FROM_TZ_SPEC: этапы, где помогает ИИ (раздел 8.1 ТЗ) — технические сессии.
- * hr_screen, manager_talk, final_meeting ведут живые люди, токены на них не расходуются.
- */
-export const INTERVIEW_AI_STAGE_KINDS: InterviewStageKind[] = ['tech_talk', 'live_coding', 'system_design']
-
 /** DERIVED_FROM_TZ_SPEC: часы, на которые откалибрована таблица Meat Proxy расходов (ТЗ 7.2). */
 export const INTERVIEW_TOKEN_REFERENCE_HOURS = 10
+
+/**
+ * Запрос игрока: стратегии собеседований с ИИ тратят токены по фиксированной ставке —
+ * уровень 1 таблицы 7.2 за каждые INTERVIEW_TOKEN_REFERENCE_HOURS часов этапа.
+ * Meat Proxy в расчёт стоимости собеседований не входит.
+ */
+export const INTERVIEW_AI_TOKEN_RATE = 500
 
 /** DERIVED_FROM_TZ_SPEC: граница «высокой зарплаты» (раздел 8.2): вакансия дороже — воронка топовой, 4–7 этапов. */
 export const INTERVIEW_TOP_SALARY_CENTS = 300_000
@@ -486,9 +487,9 @@ export const INTERVIEW_INTERRUPTION_CHANCE = 0.1
 /** DERIVED_FROM_TZ_SPEC: сколько недель хранить id выполненных операций (раздел 17.4 ТЗ). */
 export const OPERATION_TTL_WEEKS = 6
 
-/** DERIVED_FROM_TZ_SPEC: сколько событий разыгрывается на старте недели (раздел 9 ТЗ) — случайно 2–3. */
-export const WEEK_START_EVENTS_MIN = 2
-export const WEEK_START_EVENTS_MAX = 3
+/** Раздел 9 ТЗ + запрос игрока: на старте недели разыгрывается ровно одно событие. */
+export const WEEK_START_EVENTS_MIN = 1
+export const WEEK_START_EVENTS_MAX = 1
 
 /** DERIVED_FROM_TZ_SPEC: веса Detection Probability. В интерфейс не выводятся. */
 export const DETECTION_WEIGHTS = {
